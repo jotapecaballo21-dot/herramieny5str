@@ -1,0 +1,181 @@
+/* ============================================================
+   Copiador de Diseño Exacto — Popup de la extensión (Ronda 13.1)
+   Rediseño visual: solo apariencia, sin cambios de comportamiento.
+   popup.js sigue dependiendo únicamente de #activar.
+   ============================================================ */
+
+:root {
+  --cde-accent: #4f46e5;
+  --cde-accent-hover: #4338ca;
+  --cde-accent-soft: rgba(79, 70, 229, 0.10);
+
+  --cde-bg: #ffffff;
+  --cde-bg-subtle: #f7f7f9;
+  --cde-border: #e6e6ea;
+
+  --cde-text: #18181b;
+  --cde-text-secondary: #6b6b74;
+  --cde-text-faint: #9c9ca4;
+
+  --cde-mono: ui-monospace, "SF Mono", Consolas, "Roboto Mono", monospace;
+  --cde-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 300px;
+  margin: 0;
+  font-family: var(--cde-sans);
+  background: var(--cde-bg);
+  color: var(--cde-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.popup { padding: 16px; }
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.popup-icon {
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cde-accent-soft);
+  border-radius: 10px;
+}
+
+.popup-header h1 {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+  color: var(--cde-text);
+}
+
+.popup-tagline {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: var(--cde-text-faint);
+}
+
+.popup-desc {
+  font-size: 12px;
+  color: var(--cde-text-secondary);
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.popup-desc code {
+  font-family: var(--cde-mono);
+  background: var(--cde-bg-subtle);
+  border: 1px solid var(--cde-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+button#activar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cde-accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--cde-sans);
+  cursor: pointer;
+  transition: background .15s ease, transform .05s ease;
+}
+button#activar:hover { background: var(--cde-accent-hover); }
+button#activar:active { transform: scale(0.98); }
+button#activar:focus-visible { outline: 2px solid var(--cde-accent); outline-offset: 2px; }
+
+button#ver-api {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cde-bg-subtle);
+  color: var(--cde-text);
+  border: 1px solid var(--cde-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--cde-sans);
+  cursor: pointer;
+  transition: background .15s ease, transform .05s ease;
+}
+button#ver-api:hover { background: var(--cde-border); }
+button#ver-api:active { transform: scale(0.98); }
+button#ver-api:focus-visible { outline: 2px solid var(--cde-accent); outline-offset: 2px; }
+
+button#ver-analisis {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cde-bg-subtle);
+  color: var(--cde-text);
+  border: 1px solid var(--cde-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--cde-sans);
+  cursor: pointer;
+  transition: background .15s ease, transform .05s ease;
+}
+button#ver-analisis:hover { background: var(--cde-border); }
+button#ver-analisis:active { transform: scale(0.98); }
+button#ver-analisis:focus-visible { outline: 2px solid var(--cde-accent); outline-offset: 2px; }
+
+.hint {
+  margin-top: 12px;
+  font-size: 10.5px;
+  color: var(--cde-text-faint);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.kbd {
+  display: inline-block;
+  font-family: var(--cde-mono);
+  font-size: 10px;
+  background: var(--cde-bg-subtle);
+  border: 1px solid var(--cde-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: var(--cde-text-secondary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cde-bg: #17171b;
+    --cde-bg-subtle: #1e1e23;
+    --cde-border: #2c2c33;
+    --cde-text: #f2f2f4;
+    --cde-text-secondary: #a3a3ab;
+    --cde-text-faint: #6f6f78;
+    --cde-accent-soft: rgba(129, 122, 245, 0.16);
+  }
+}

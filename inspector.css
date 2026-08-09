@@ -1,0 +1,43 @@
+#cde-highlight-box {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483646;
+  border: 2px solid #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+  border-radius: 3px;
+  transition: all 0.05s ease-out;
+  display: none;
+}
+
+#cde-panel-host {
+  position: fixed;
+  z-index: 2147483647;
+}
+
+/* RONDA 17: etiqueta flotante del inspector visual (tag/clases/tamaño en
+   vivo), mostrada junto al recuadro de resaltado en modo selección.
+   Mismo z-index que #cde-highlight-box: vive por encima del sitio
+   inspeccionado pero por debajo del panel (#cde-panel-host). */
+#cde-highlight-label {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483646;
+  display: none;
+  max-width: min(480px, calc(100vw - 16px));
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #1f2937;
+  color: #f9fafb;
+  font: 600 11px/1.5 ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Roboto Mono", monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  #cde-highlight-label {
+    background: #f2f2f4;
+    color: #18181b;
+  }
+}

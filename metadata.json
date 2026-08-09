@@ -1,0 +1,8 @@
+{
+  "name": "Copiador de Diseño Exacto",
+  "description": "Inspector visual estilo DevTools para copiar o descargar el diseño exacto de elementos web: SVG, tipografías, CSS, llamadas API, auditorías e inspección visual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

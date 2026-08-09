@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
+<title>Copiador de Diseño Exacto</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <header class="popup-header">
+      <span class="popup-icon" aria-hidden="true">🎯</span>
+      <div>
+        <h1>Copiador de Diseño Exacto</h1>
+        <p class="popup-tagline">Inspector visual estilo DevTools</p>
+      </div>
+    </header>
+
+    <p class="popup-desc">
+      Activá el selector y hacé clic en cualquier ícono, texto o bloque
+      (como un <code>&lt;ul&gt;</code> con varios <code>&lt;li&gt;</code>) de la página.
+    </p>
+
+    <button id="activar" type="button">
+      <span aria-hidden="true">▶</span> Activar selector
+    </button>
+
+    <button id="ver-api" type="button">
+      <span aria-hidden="true">🌐</span> Ver llamadas API
+    </button>
+
+    <button id="ver-analisis" type="button">
+      <span aria-hidden="true">📊</span> Análisis
+    </button>
+
+    <button id="ver-workspace" type="button">
+      <span aria-hidden="true">🎯</span> Workspace
+    </button>
+
+    <div class="hint">
+      <span class="kbd">Ctrl</span> o <span class="kbd">Alt</span> en la página también activa el selector ·
+      <span class="kbd">Esc</span> cancela
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

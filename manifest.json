@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Copiador de Diseño Exacto",
+  "version": "1.2",
+  "description": "Selecciona cualquier ícono, texto o bloque de una página y copia/descarga su diseño exacto: SVG, fuente, tamaño, color y CSS del bloque. Incluye inspector de llamadas API (fetch, XHR/Axios, GraphQL, WebSocket, EventSource, sendBeacon).",
+  "permissions": ["activeTab", "scripting", "downloads", "storage", "unlimitedStorage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Copiador de Diseño Exacto"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["api-inspector-page.js", "events-inspector-page.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["extraction-context.js", "normalizer.js", "asset-manager.js", "css-builder.js", "html-builder.js", "api-inspector.js", "events-inspector.js", "css-recovery.js", "css-advanced.js", "resource-scanner.js", "site-audit.js", "analisis.js", "reconstruction.js", "project-exporter.js", "workspace.js", "diff-engine.js", "context-generator.js", "prompt-builder.js", "ai-workspace.js", "design-snapshot.js", "media-assets.js", "content.js"],
+      "css": ["inspector.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
+

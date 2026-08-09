@@ -1,0 +1,20 @@
+{
+  "name": "chrome-extension",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "lint": "eslint .",
+    "build": "echo 'No build step'",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.8.0",
+    "globals": "^17.9.0",
+    "serve": "^14.2.1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

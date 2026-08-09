@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+    <button id="btn">Copy</button>
+    <script>
+        document.getElementById('btn').onclick = async () => {
+            try {
+                // simulate async
+                await new Promise(r => setTimeout(r, 100));
+                
+                // create blank 1x1 image blob
+                const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==';
+                const blob = await fetch('data:image/png;base64,' + b64).then(r => r.blob());
+                
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        "text/plain": new Blob(["Hello Text"], { type: "text/plain" }),
+                        "image/png": blob
+                    })
+                ]);
+                alert('Copied both text and image!');
+            } catch (e) {
+                alert('Failed: ' + e);
+            }
+        };
+    </script>
+</body>
+</html>

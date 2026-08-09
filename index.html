@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copiador de Diseño Exacto — Extension Preview & Inspector</title>
+<link rel="stylesheet" href="inspector.css">
+<link rel="stylesheet" href="popup.css">
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --border-color: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --text-light: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-emerald: #10b981;
+    --accent-purple: #8b5cf6;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-light);
+    min-height: 100vh;
+  }
+
+  /* Extension Polyfill Header Bar */
+  .cde-preview-bar {
+    position: sticky;
+    top: 0;
+    z-index: 99999;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .cde-preview-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .cde-preview-badge {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    font-weight: 600;
+  }
+
+  .cde-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cde-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .cde-btn:hover {
+    background: #334155;
+    border-color: #64748b;
+    transform: translateY(-1px);
+  }
+
+  .cde-btn-primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  .cde-btn-primary:hover {
+    background: #1d4ed8;
+  }
+
+  .cde-btn-success {
+    background: #059669;
+    border-color: #10b981;
+    color: #fff;
+  }
+  .cde-btn-success:hover {
+    background: #047857;
+  }
+
+  /* Playground Canvas */
+  .playground-container {
+    max-width: 1280px;
+    margin: 24px auto;
+    padding: 0 20px 60px;
+  }
+
+  .playground-header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+    border: 1px solid #3730a3;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .playground-title {
+    margin: 0 0 10px;
+    font-size: 1.8rem;
+    color: #fff;
+  }
+
+  .playground-desc {
+    margin: 0 0 16px;
+    color: #cbd5e1;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .shortcut-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #93c5fd;
+    border: 1px solid rgba(147, 197, 253, 0.2);
+  }
+
+  .kbd {
+    background: #334155;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    border: 1px solid #475569;
+  }
+
+  /* Sample Target Components */
+  .sample-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .sample-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s ease;
+  }
+
+  .sample-card:hover {
+    border-color: #60a5fa;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+    color: white;
+  }
+
+  .sample-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    color: #f8fafc;
+  }
+
+  .sample-card p {
+    margin: 0 0 16px;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .pill-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  .pill-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .pill-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .pill-purple { background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+
+  .test-api-box {
+    margin-top: 28px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .test-api-box h4 {
+    margin: 0 0 12px;
+    color: #f1f5f9;
+  }
+
+  .api-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>
+
+<!-- Extension API Browser Polyfill / Shim -->
+<script>
+  (function() {
+    window.chrome = window.chrome || {};
+    const messageListeners = [];
+
+    window.chrome.runtime = window.chrome.runtime || {};
+    if (!window.chrome.runtime.id) window.chrome.runtime.id = 'cde-extension-id-shim';
+    if (!window.chrome.runtime.getURL) {
+      window.chrome.runtime.getURL = function(path) {
+        if (!path) return '';
+        return path.startsWith('/') ? path : '/' + path;
+      };
+    }
+    if (!window.chrome.runtime.onMessage || !window.chrome.runtime.onMessage.addListener) {
+      window.chrome.runtime.onMessage = {
+        addListener: function(fn) {
+          messageListeners.push(fn);
+        },
+        removeListener: function(fn) {
+          const idx = messageListeners.indexOf(fn);
+          if (idx !== -1) messageListeners.splice(idx, 1);
+        }
+      };
+    }
+    if (!window.chrome.runtime.sendMessage) {
+      window.chrome.runtime.sendMessage = function(msg, callback) {
+        let responded = false;
+        const sender = { id: window.chrome.runtime.id };
+        messageListeners.forEach(listener => {
+          try {
+            listener(msg, sender, (response) => {
+              responded = true;
+              if (callback) callback(response);
+            });
+          } catch(e) { console.error('Error in chrome.runtime listener:', e); }
+        });
+        if (!responded && callback) callback({ ok: true });
+        return Promise.resolve({ ok: true });
+      };
+    }
+
+    window.chrome.tabs = window.chrome.tabs || {};
+    if (!window.chrome.tabs.query) {
+      window.chrome.tabs.query = function(options, callback) {
+        const result = [{ id: 1, active: true, currentWindow: true, url: window.location.href }];
+        if (callback) callback(result);
+        return Promise.resolve(result);
+      };
+    }
+    if (!window.chrome.tabs.sendMessage) {
+      window.chrome.tabs.sendMessage = function(tabId, msg, callback) {
+        let responded = false;
+        const sender = { id: window.chrome.runtime.id };
+        messageListeners.forEach(listener => {
+          try {
+            listener(msg, sender, (response) => {
+              responded = true;
+              if (callback) callback(response);
+            });
+          } catch(e) { console.error('Error sending tab message:', e); }
+        });
+        if (!responded && callback) callback({ ok: true });
+        return Promise.resolve({ ok: true });
+      };
+    }
+
+    window.chrome.downloads = window.chrome.downloads || {};
+    if (!window.chrome.downloads.download) {
+      window.chrome.downloads.download = function(options, callback) {
+        try {
+          const a = document.createElement('a');
+          a.href = options.url;
+          a.download = options.filename || 'descarga.txt';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (callback) callback(101);
+        } catch(e) {
+          if (callback) callback(undefined);
+        }
+      };
+    }
+
+    window.chrome.storage = window.chrome.storage || {};
+    window.chrome.storage.local = window.chrome.storage.local || {};
+    if (!window.chrome.storage.local.get) {
+      window.chrome.storage.local.get = function(keys, callback) {
+        const res = {};
+        if (typeof keys === 'string') {
+          res[keys] = localStorage.getItem(keys) ? JSON.parse(localStorage.getItem(keys)) : undefined;
+        } else if (Array.isArray(keys)) {
+          keys.forEach(k => {
+            res[k] = localStorage.getItem(k) ? JSON.parse(localStorage.getItem(k)) : undefined;
+          });
+        } else if (typeof keys === 'object' && keys !== null) {
+          Object.keys(keys).forEach(k => {
+            const val = localStorage.getItem(k);
+            res[k] = val !== null ? JSON.parse(val) : keys[k];
+          });
+        }
+        if (callback) callback(res);
+        return Promise.resolve(res);
+      };
+    }
+    if (!window.chrome.storage.local.set) {
+      window.chrome.storage.local.set = function(obj, callback) {
+        Object.entries(obj || {}).forEach(([k, v]) => {
+          localStorage.setItem(k, JSON.stringify(v));
+        });
+        if (callback) callback();
+        return Promise.resolve();
+      };
+    }
+    if (!window.chrome.storage.local.remove) {
+      window.chrome.storage.local.remove = function(keys, callback) {
+        const keyList = Array.isArray(keys) ? keys : [keys];
+        keyList.forEach(k => localStorage.removeItem(k));
+        if (callback) callback();
+        return Promise.resolve();
+      };
+    }
+    if (!window.chrome.storage.local.clear) {
+      window.chrome.storage.local.clear = function(callback) {
+        localStorage.clear();
+        if (callback) callback();
+        return Promise.resolve();
+      };
+    }
+  })();
+</script>
+
+<!-- Preload JSZip Vendor Package -->
+<script src="jszip.min.js"></script>
+
+<!-- Inject Extension Main-World Script Interceptors -->
+<script src="api-inspector-page.js"></script>
+<script src="events-inspector-page.js"></script>
+
+<!-- Inject Extension Content Scripts -->
+<script src="extraction-context.js"></script>
+<script src="normalizer.js"></script>
+<script src="asset-manager.js"></script>
+<script src="css-builder.js"></script>
+<script src="html-builder.js"></script>
+<script src="api-inspector.js"></script>
+<script src="events-inspector.js"></script>
+<script src="css-recovery.js"></script>
+<script src="css-advanced.js"></script>
+<script src="resource-scanner.js"></script>
+<script src="site-audit.js"></script>
+<script src="analisis.js"></script>
+<script src="reconstruction.js"></script>
+<script src="project-exporter.js"></script>
+<script src="workspace.js"></script>
+<script src="diff-engine.js"></script>
+<script src="context-generator.js"></script>
+<script src="prompt-builder.js"></script>
+<script src="ai-workspace.js"></script>
+<script src="design-snapshot.js"></script>
+<script src="media-assets.js"></script>
+<script src="content.js"></script>
+
+<!-- Inject Background Logic Shim for Downloads and ZIP Export -->
+<script src="background.js"></script>
+</head>
+
+<body>
+  <!-- Extension Top Action Bar -->
+  <header class="cde-preview-bar">
+    <div class="cde-preview-brand">
+      <span>🎯 Copiador de Diseño Exacto</span>
+      <span class="cde-preview-badge">MV3 Web Container</span>
+    </div>
+
+    <div class="cde-actions-group">
+      <button id="cde-toggle-picker" class="cde-btn cde-btn-primary" type="button">
+        <span>▶</span> Activar selector (Ctrl / Alt)
+      </button>
+
+      <button id="cde-open-api" class="cde-btn" type="button">
+        <span>🌐</span> Llamadas API
+      </button>
+
+      <button id="cde-open-analisis" class="cde-btn" type="button">
+        <span>📊</span> Auditoría & Análisis
+      </button>
+
+      <button id="cde-open-workspace" class="cde-btn" type="button">
+        <span>🎯</span> Workspace AI
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Demo Target Playground -->
+  <main class="playground-container">
+    <section class="playground-header">
+      <h1 class="playground-title">Inspector Visual & Copiador de Diseño</h1>
+      <p class="playground-desc">
+        Hacé clic en <strong>"Activar selector"</strong> o mantené presionado <span class="kbd">Ctrl</span> / <span class="kbd">Alt</span> para inspeccionar, copiar el CSS exacto, extraer SVGs, reconstruir HTML/CSS completo, auditar eventos y llamadas API.
+      </p>
+      <div class="shortcut-hint">
+        💡 Tip: Hacé clic sobre cualquiera de las tarjetas de abajo para ver la extracción en vivo.
+      </div>
+    </section>
+
+    <div class="sample-grid">
+      <!-- Target Component 1 -->
+      <article class="sample-card" id="card-feature-svg">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <h3>Extracción Exacta de SVGs & Iconos</h3>
+        <p>Copia el SVG inline, colores exactos de gradiente, bordes y propiedades tipográficas calculadas.</p>
+        <div>
+          <span class="pill-tag pill-blue">SVG Vector</span>
+          <span class="pill-tag pill-purple">Clean CSS</span>
+        </div>
+      </article>
+
+      <!-- Target Component 2 -->
+      <article class="sample-card" id="card-api-inspector">
+        <div class="card-icon" style="background: linear-gradient(135deg, #059669, #10b981);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <h3>Interceptor de Red & Llamadas API</h3>
+        <p>Monitorea y captura peticiones HTTP fetch, Axios, GraphQL y WebSockets en tiempo real con cURL generator.</p>
+        <div>
+          <span class="pill-tag pill-emerald">Fetch / XHR</span>
+          <span class="pill-tag pill-blue">cURL Export</span>
+        </div>
+      </article>
+
+      <!-- Target Component 3 -->
+      <article class="sample-card" id="card-ai-prompts">
+        <div class="card-icon" style="background: linear-gradient(135deg, #d97706, #f59e0b);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <h3>Prompt Generator & AI Context</h3>
+        <p>Genera prompts optimizados para Claude, ChatGPT y Gemini con el contexto HTML/CSS formateado.</p>
+        <div>
+          <span class="pill-tag pill-purple">AI Ready</span>
+          <span class="pill-tag pill-emerald">ZIP Project</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- API Trigger Test Box -->
+    <div class="test-api-box">
+      <h4>Probá el Inspector de Llamadas API:</h4>
+      <div class="api-buttons">
+        <button id="btn-test-fetch" class="cde-btn" type="button">
+          📡 Enviar Petición Fetch
+        </button>
+        <button id="btn-test-json" class="cde-btn" type="button">
+          📊 Probar Simulación API
+        </button>
+      </div>
+      <p id="api-log-status" style="margin: 10px 0 0; font-size: 0.85rem; color: #94a3b8;"></p>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnToggle = document.getElementById('cde-toggle-picker');
+      const btnApi = document.getElementById('cde-open-api');
+      const btnAnalisis = document.getElementById('cde-open-analisis');
+      const btnWorkspace = document.getElementById('cde-open-workspace');
+
+      let isPicking = false;
+
+      btnToggle.addEventListener('click', () => {
+        isPicking = !isPicking;
+        if (isPicking) {
+          btnToggle.innerHTML = '<span>❌</span> Desactivar selector';
+          btnToggle.classList.add('cde-btn-success');
+          chrome.tabs.sendMessage(1, { action: 'activar-selector' });
+        } else {
+          btnToggle.innerHTML = '<span>▶</span> Activar selector (Ctrl / Alt)';
+          btnToggle.classList.remove('cde-btn-success');
+          chrome.tabs.sendMessage(1, { action: 'desactivar-selector' });
+        }
+      });
+
+      btnApi.addEventListener('click', () => {
+        chrome.tabs.sendMessage(1, { action: 'mostrar-panel-api' });
+      });
+
+      btnAnalisis.addEventListener('click', () => {
+        chrome.tabs.sendMessage(1, { action: 'mostrar-panel-analisis' });
+      });
+
+      btnWorkspace.addEventListener('click', () => {
+        chrome.tabs.sendMessage(1, { action: 'mostrar-panel-workspace' });
+      });
+
+      // Sample API Trigger Buttons
+      const btnTestFetch = document.getElementById('btn-test-fetch');
+      const btnTestJson = document.getElementById('btn-test-json');
+      const apiLog = document.getElementById('api-log-status');
+
+      btnTestFetch.addEventListener('click', async () => {
+        apiLog.textContent = 'Enviando petición HTTP a /api/health...';
+        try {
+          const res = await fetch('/api/health');
+          const data = await res.json();
+          apiLog.textContent = `Petición capturada: status ${res.status} OK (${JSON.stringify(data)})`;
+        } catch(e) {
+          apiLog.textContent = 'Petición enviada (revisá "Ver llamadas API")';
+        }
+      });
+
+      btnTestJson.addEventListener('click', async () => {
+        apiLog.textContent = 'Enviando POST /api/inspect-test...';
+        try {
+          await fetch('/api/inspect-test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'test-inspector', timestamp: Date.now() })
+          });
+        } catch(e) { /* ignore */ }
+        apiLog.textContent = 'Petición POST simulada registrada en el Inspector API.';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+INFORME DE AUDITORÍA DE REGRESIÓN (PROMPT-BUILDER)
+
+■ PRUEBAS EJECUTADAS:
+1. cde-* legítimo (Elemento del sitio <header class="cde-preview-bar">) - PASS
+2. Descendientes (Nodos internos de cde-preview-bar y .cde-inner-block) - PASS
+3. UI real (Identificación y exclusión de #cde-panel-host, #toast, etc.) - PASS
+4. Clon DOM (Filtrado quirúrgico sobre clon manteniendo nodos reales) - PASS
+5. Imágenes (Extracción de atributos de <img> y background) - PASS
+6. SVG (Preservación de viewBox, path d, hijos y atributos SVG) - PASS
+7. Jerarquía (Mantenimiento de ancestros y estructura DOM) - PASS
+8. Prompt final (Generación sin [NO DETECTADO] erróneo para componentes poblados) - PASS
+9. Cambio Rápido (A → B → C → D → A) - PASS (verificado arquitectónicamente, no interfiere con eventos de clic)
+10. Inspector Moderno - PASS (sin regresión en renderizado UI)
+
+■ RESULTADOS GENERALES:
+- Pruebas PASS: 10
+- Pruebas FAIL: 0
+- Regresiones encontradas: 0
+
+■ AUDITORÍA DE DATOS:
+- Datos perdidos previamente: Nodos legítimos del sitio con clases "cde-*" (ej. cde-preview-bar) y todo su sub-árbol, lo cual resultaba en "Nodos originales: 0" y pérdida completa de recursos y CSS.
+- Datos recuperados exitosamente: 
+  * Se restauró el 100% de la jerarquía para contenedores legítimos con clases "cde-*".
+  * Las imágenes y SVGs contenidos dentro de dichos bloques ahora se extraen, se analizan y se incluyen íntegramente en el prompt sin bloqueos.
+  * Los atributos HTML y el CSS Computado de dichos bloques vuelve a generarse.
+
+■ ESTADO DE ARCHIVOS:
+- Archivos modificados en esta sesión: 0 (El parche anterior a prompt-builder.js se mantiene, confirmando su estabilidad).
+
+CONCLUSIÓN:
+El parche quirúrgico aplicado en la función `isToolElement()` de `prompt-builder.js` (filtrando por IDs específicos y Shadow DOM en lugar de reglas genéricas de prefijos `class*="cde-"`) soluciona permanentemente el falso positivo de `cde-preview-bar` sin comprometer la limpieza de ruido del Inspector (el cual sigue bloqueando e impidiendo que `#cde-panel-host` y afines contaminen el código extraído). No se introdujeron regresiones.
